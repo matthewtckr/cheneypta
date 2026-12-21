@@ -127,16 +127,16 @@ After a successful GitHub Pages deployment, the workflow purges the Cloudflare c
 
 The purge step currently purges cached content by hostname for `cheneypta.org`.
 
-### Cloudflare Workers Static Assets preview
+### Cloudflare Workers Static Assets
 
-[Preview the site](https://cheneypta-org.matthewtckr.workers.dev/). Cloudflare Workers Builds watches `main` independently of GitHub Actions. GitHub Pages continues to serve `cheneypta.org`.
+[Preview the site](https://cheneypta-org.matthewtckr.workers.dev/). Cloudflare Workers Builds watches `main` independently of GitHub Actions. The Worker serves `cheneypta.org` through a Cloudflare custom domain. GitHub Pages continues to build in parallel.
 
 Run from the repository root with Ruby, Bundler and Node.js installed.
 
 - Build locally with `bash _cloudflare/build.sh`. This regenerates `_site` and checks required files.
 - Cloudflare runs `bash _cloudflare/deploy.sh` after the build. This publishes the generated assets using `_cloudflare/wrangler.jsonc` and requires authenticated Wrangler access.
 
-The Cloudflare trigger and credentials stay in Cloudflare. The preview omits the GitHub Pages CNAME and uses `_cloudflare/_headers` to discourage indexing. Remove the noindex rule before serving production traffic. The preview build does not wait for the GitHub Actions validation checks.
+The Cloudflare trigger and credentials stay in Cloudflare. The Worker build omits the GitHub Pages CNAME. `_cloudflare/_headers` restricts indexing only on the workers.dev preview. Workers Builds does not wait for GitHub Actions validation checks.
 
 ## Custom domain
 
@@ -146,7 +146,7 @@ The `CNAME` file points GitHub Pages to:
 cheneypta.org
 ```
 
-Configure the repository Pages settings and DNS records in GitHub and your DNS provider.
+The repository keeps this file for GitHub Pages. Cloudflare manages the production hostname and redirects `www` to the apex.
 
 ## Maintenance notes
 
