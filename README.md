@@ -2,7 +2,7 @@
 
 **Public website: [cheneypta.org](https://cheneypta.org/)**
 
-This repository contains a simple Jekyll site for Cheney Elementary PTA, designed for GitHub Pages.
+This repository contains a simple Jekyll site for Cheney Elementary PTA, served by Cloudflare Workers Static Assets.
 
 The site is intended to remain a minimal quick resource page for families and new parents. It should not replace ParentSquare or the official Cheney Elementary website for current announcements.
 
@@ -112,7 +112,7 @@ Resources with `external_url` set may still have generated pages, but the homepa
 
 ## Deployment
 
-The `.github/workflows/pages.yml` workflow builds the site, validates the generated HTML with the official Nu Html Checker, and blocks pull requests that contain broken internal links. It verifies that `.well-known/security.txt` exists in the generated site and includes hidden paths in the Pages artifact. Valid changes on `main` are deployed to GitHub Pages; the workflow can also be started manually.
+The `.github/workflows/validate.yml` workflow runs the same Jekyll build as Cloudflare, checks required output including `.well-known/security.txt`, and validates HTML with the Nu Html Checker. On pull requests, Lychee also checks internal links. GitHub Actions runs validation only.
 
 When Nu warnings are found on a pull request from a branch in this repository, the workflow posts them in one bot comment and updates that comment on later runs. A successful clean run marks previous warnings cleared. Long output is truncated with a link to the workflow log. Fork and Dependabot pull requests retain log-only reporting because their tokens have read-only permissions. Validation errors still fail the build; a failure to post the comment does not fail the build.
 
@@ -120,33 +120,16 @@ The `.github/workflows/external-links.yml` workflow checks external links on the
 
 Lychee is pinned to a full commit SHA in both workflows. The repository's existing monthly `github-actions` Dependabot configuration keeps that pinned action updated.
 
-After a successful GitHub Pages deployment, the workflow purges the Cloudflare cache for the configured zone using these repository settings:
-
-- GitHub Actions secret: `CLOUDFLARE_PURGE_TOKEN`
-- GitHub Actions variable: `CLOUDFLARE_ZONE_ID`
-
-The purge step currently purges cached content by hostname for `cheneypta.org`.
-
 ### Cloudflare Workers Static Assets
 
-[Preview the site](https://cheneypta-org.matthewtckr.workers.dev/). Cloudflare Workers Builds watches `main` independently of GitHub Actions. The Worker serves `cheneypta.org` through a Cloudflare custom domain. GitHub Pages continues to build in parallel.
+Cloudflare Workers Builds watches `main` and deploys `cheneypta-org` independently of GitHub Actions. Check validation results before merging because Cloudflare does not wait for GitHub Actions.
 
-Run from the repository root with Ruby, Bundler and Node.js installed.
-
-- Build locally with `bash _cloudflare/build.sh`. This regenerates `_site` and checks required files.
-- Cloudflare runs `bash _cloudflare/deploy.sh` after the build. This publishes the generated assets using `_cloudflare/wrangler.jsonc` and requires authenticated Wrangler access.
-
-The Cloudflare trigger and credentials stay in Cloudflare. The Worker build omits the GitHub Pages CNAME. `_cloudflare/_headers` restricts indexing only on the workers.dev preview. Workers Builds does not wait for GitHub Actions validation checks.
+- Build locally from the repository root with Ruby 3.4 and Bundler using `bash _cloudflare/build.sh`. This regenerates `_site` and checks required files.
+- Cloudflare runs `bash _cloudflare/deploy.sh` with Node.js and authenticated Wrangler access to publish `_site`. The build trigger and credentials stay in Cloudflare.
 
 ## Custom domain
 
-The `CNAME` file points GitHub Pages to:
-
-```text
-cheneypta.org
-```
-
-The repository keeps this file for GitHub Pages. Cloudflare manages the production hostname and redirects `www` to the apex.
+Cloudflare manages [cheneypta.org](https://cheneypta.org/) as a Worker custom domain, redirects `www` to the apex, and manages Full (strict) SSL/TLS at the zone level.
 
 ## Maintenance notes
 

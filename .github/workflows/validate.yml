@@ -1,4 +1,4 @@
-name: Deploy GitHub Pages
+name: Validate site
 
 on:
   push:
@@ -10,14 +10,16 @@ on:
       - 404.html
       - sitemap.xml
       - robots.txt
-      - CNAME
+      - _cloudflare/**
+      - favicon.*
+      - apple-touch-icon.png
       - .well-known/**
       - _resources/**
       - _data/**
       - _layouts/**
       - _includes/**
       - assets/**
-      - .github/workflows/pages.yml
+      - .github/workflows/validate.yml
   pull_request:
     paths:
       - _config.yml
@@ -25,23 +27,23 @@ on:
       - 404.html
       - sitemap.xml
       - robots.txt
-      - CNAME
+      - _cloudflare/**
+      - favicon.*
+      - apple-touch-icon.png
       - .well-known/**
       - _resources/**
       - _data/**
       - _layouts/**
       - _includes/**
       - assets/**
-      - .github/workflows/pages.yml
+      - .github/workflows/validate.yml
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages-${{ github.ref }}
+  group: validate-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -49,21 +51,20 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
       pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Configure Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-
-      - name: Build with Jekyll
-        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:
-          source: ./
-          destination: ./_site
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: '3.4'
+
+      - name: Build the Workers site
+        run: bash _cloudflare/build.sh
 
       - name: Validate HTML with the Nu Html Checker
         id: nu
@@ -144,35 +145,3 @@ jobs:
 
       - name: Verify security contact file
         run: test -s _site/.well-known/security.txt
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: ./_site
-          include-hidden-files: true
-
-  deploy:
-    if: github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
-      - name: Purge Cloudflare cache
-        env:
-          CLOUDFLARE_PURGE_TOKEN: ${{ secrets.CLOUDFLARE_PURGE_TOKEN }}
-          CLOUDFLARE_ZONE_ID: ${{ vars.CLOUDFLARE_ZONE_ID }}
-        run: |
-          response=$(curl --silent --show-error --fail-with-body \
-            --request POST \
-            --url "https://api.cloudflare.com/client/v4/zones/${CLOUDFLARE_ZONE_ID}/purge_cache" \
-            --header "Authorization: Bearer ${CLOUDFLARE_PURGE_TOKEN}" \
-            --header "Content-Type: application/json" \
-            --data '{"hosts":["cheneypta.org"]}')
-
-          echo "${response}" | jq --exit-status '.success == true' > /dev/null
