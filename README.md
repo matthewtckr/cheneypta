@@ -124,7 +124,7 @@ Lychee is pinned to a full commit SHA in both workflows. The repository's existi
 
 Cloudflare Workers Builds watches `main` and deploys `cheneypta-org` independently of GitHub Actions. Check validation results before merging because Cloudflare does not wait for GitHub Actions.
 
-- Build locally from the repository root with Ruby 3.4 and Bundler using `bash _cloudflare/build.sh`. This regenerates `_site` and checks required files.
+- Build locally from the repository root with Ruby 3.4 and Bundler using `bash _cloudflare/build.sh`. This regenerates `_site` and checks required files. The build log lists each generated file by relative path with its byte count and SHA-256 checksum, including hidden paths such as `.well-known/security.txt`. The summary counts files and bytes before upload. No inventory file is published.
 - Cloudflare runs `bash _cloudflare/deploy.sh` with Node.js and authenticated Wrangler access to publish `_site`. The build trigger and credentials stay in Cloudflare.
 
 ## Custom domain
