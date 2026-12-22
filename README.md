@@ -129,7 +129,7 @@ Cloudflare Workers Builds watches `main` and deploys `cheneypta-org` independent
 
 ## Custom domain
 
-Cloudflare manages [cheneypta.org](https://cheneypta.org/) as a Worker custom domain, redirects `www` to the apex, and manages Full (strict) SSL/TLS at the zone level. The public site allows indexing. The workers.dev hostname and version preview URLs are disabled in `_cloudflare/wrangler.jsonc`.
+Cloudflare manages [cheneypta.org](https://cheneypta.org/) as a Worker custom domain, redirects `www` to the apex, and manages Full (strict) SSL/TLS at the zone level.
 
 ## Maintenance notes
 
