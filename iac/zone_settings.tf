@@ -15,6 +15,7 @@ locals {
         nosniff            = true
       }
     }
+    ssl                       = "strict"
     min_tls_version           = "1.2"
     opportunistic_encryption  = "on"
     tls_1_3                   = "on"
